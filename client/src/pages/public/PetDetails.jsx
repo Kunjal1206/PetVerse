@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getPetById, addFavorite, removeFavorite } from '../../services/petService';
 import AdoptionFormModal from '../../components/adoption/AdoptionFormModal';
 import CompatibilityBadge from '../../components/pet/CompatibilityBadge';
+import CardPaymentModal from '../../components/payments/CardPaymentModal';
+import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import { 
@@ -17,7 +19,8 @@ import {
   Mail, 
   Activity, 
   Calendar,
-  Share2
+  Share2,
+  IndianRupee
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -32,6 +35,9 @@ const PetDetails = () => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
+  const [isSponsorPickerOpen, setIsSponsorPickerOpen] = useState(false);
+  const [sponsorOrder, setSponsorOrder] = useState(null);
+  const [sponsorAmount, setSponsorAmount] = useState(1200);
 
   useEffect(() => {
     const fetchPet = async () => {
@@ -307,12 +313,12 @@ const PetDetails = () => {
           </div>
 
           {/* Action CTAs */}
-          <div className="pt-2 flex flex-col sm:flex-row gap-3">
+          <div className="pt-2 flex flex-col sm:flex-row flex-wrap gap-3">
             <Button
               size="lg"
               variant="primary"
               icon={Heart}
-              className="flex-1"
+              className="flex-1 min-w-[200px]"
               onClick={() => {
                 if (!isAuthenticated) {
                   navigate('/login');
@@ -325,11 +331,19 @@ const PetDetails = () => {
             </Button>
             <Button
               size="lg"
+              variant="accent"
+              icon={IndianRupee}
+              onClick={() => setIsSponsorPickerOpen(true)}
+            >
+              Sponsor {pet.name}
+            </Button>
+            <Button
+              size="lg"
               variant="secondary"
               icon={Heart}
               onClick={handleFavoriteToggle}
             >
-              {isFavorite ? 'Saved' : 'Save to Favorites'}
+              {isFavorite ? 'Saved' : 'Save'}
             </Button>
           </div>
         </div>
@@ -345,6 +359,91 @@ const PetDetails = () => {
             setIsAdoptModalOpen(false);
             navigate('/dashboard/applications');
           }}
+        />
+      )}
+
+      {/* Sponsor Pet Amount Selector Modal */}
+      {isSponsorPickerOpen && (
+        <Modal
+          isOpen={isSponsorPickerOpen}
+          onClose={() => setIsSponsorPickerOpen(false)}
+          title={`Sponsor ${pet.name}'s Care`}
+          subtitle={`100% goes directly to ${pet.shelter_name || 'the shelter'} via secure Card payment`}
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-charcoal-600 leading-relaxed">
+              Can't adopt right now? Sponsor {pet.name}'s meals, vaccinations, or monthly shelter care.
+            </p>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { amt: 500, label: '1 Week Meals' },
+                { amt: 1200, label: 'Vaccine Pack' },
+                { amt: 2500, label: 'Monthly Care' }
+              ].map((tier) => (
+                <button
+                  key={tier.amt}
+                  type="button"
+                  onClick={() => setSponsorAmount(tier.amt)}
+                  className={`p-3 rounded-2xl border-2 text-center transition-all cursor-pointer ${
+                    sponsorAmount === tier.amt
+                      ? 'border-brand-accent bg-teal-50 text-teal-900 shadow-xs'
+                      : 'border-cream-300 bg-white text-charcoal-800 hover:bg-cream-50'
+                  }`}
+                >
+                  <p className="font-display font-extrabold text-base">₹{tier.amt}</p>
+                  <p className="text-[10px] font-semibold opacity-80">{tier.label}</p>
+                </button>
+              ))}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-charcoal-700 mb-1">
+                Or Custom Amount (₹)
+              </label>
+              <input
+                type="number"
+                min="100"
+                value={sponsorAmount}
+                onChange={(e) => setSponsorAmount(Math.max(100, Number(e.target.value)))}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 text-sm font-bold text-charcoal-900 focus:outline-none focus:border-brand-accent"
+              />
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2.5">
+              <Button variant="ghost" size="md" onClick={() => setIsSponsorPickerOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="accent"
+                size="md"
+                icon={IndianRupee}
+                onClick={() => {
+                  setIsSponsorPickerOpen(false);
+                  setSponsorOrder({
+                    petId: pet.id,
+                    title: `Care Sponsorship for ${pet.name} (${pet.breed})`,
+                    category: 'sponsorship',
+                    providerName: pet.shelter_name || 'Verified Rescue Shelter',
+                    dateLabel: 'One-Time Welfare Contribution',
+                    baseAmount: sponsorAmount
+                  });
+                }}
+              >
+                Proceed to Card Payment (₹{sponsorAmount})
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Card Payment Modal for Sponsorship */}
+      {sponsorOrder && (
+        <CardPaymentModal
+          isOpen={!!sponsorOrder}
+          onClose={() => setSponsorOrder(null)}
+          orderDetails={sponsorOrder}
         />
       )}
     </div>

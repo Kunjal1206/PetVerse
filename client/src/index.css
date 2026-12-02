@@ -2,15 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --pv-forest: #1F3D36;
+  --pv-forest-hover: #17302A;
+  --pv-amber: #F59E0B;
+  --pv-amber-soft: #FEF3C7;
+  --pv-cream: #FAF7F2;
+  --pv-cream-subtle: #F2ECE1;
+  --pv-border: #E5DEC9;
+  --pv-charcoal: #1A1A1A;
+  --pv-charcoal-muted: #525252;
+}
+
 @layer base {
   body {
-    @apply bg-cream-50 text-charcoal-900 font-sans antialiased;
+    background-color: var(--pv-cream);
+    color: var(--pv-charcoal);
+    @apply font-sans antialiased;
     margin: 0;
   }
   
   /* Modern clean input focus borders */
   input, select, textarea {
-    @apply focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-500 transition-all duration-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-forest/25 focus:border-forest transition-all duration-150;
   }
 }
 

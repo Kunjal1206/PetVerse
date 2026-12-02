@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
+import BookingModal from '../../components/services/BookingModal';
 import { 
   MapPin, 
   Phone, 
@@ -16,7 +17,8 @@ import {
   Star,
   Clock,
   ArrowRight,
-  ExternalLink
+  ExternalLink,
+  CreditCard
 } from 'lucide-react';
 
 // Fix leaflet default marker icon issue in React
@@ -41,6 +43,7 @@ const NearbyServices = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedCity, setSelectedCity] = useState('Delhi');
   const [selectedService, setSelectedService] = useState(null);
+  const [bookingOrder, setBookingOrder] = useState(null);
 
   const cityCoordinates = {
     Delhi: [28.6139, 77.2090],
@@ -305,17 +308,45 @@ const NearbyServices = () => {
                   </div>
 
                   {/* Always-visible action bar */}
-                  <div className="pt-2 flex items-center justify-between text-xs">
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className={`font-bold ${isSelected ? 'text-brand-700' : 'text-charcoal-500'}`}>
                       {isSelected ? '● Selected on Map' : 'Click to View on Map'}
                     </span>
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-500 hover:text-white text-brand-800 font-bold transition-all flex items-center gap-1"
-                    >
-                      <span>Show Pin</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {(item.category === 'vet' || item.category === 'grooming' || item.category === 'boarding') && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const rateMap = { vet: 600, grooming: 950, boarding: 700 };
+                            setBookingOrder({
+                              id: item.id,
+                              name: item.name,
+                              type: item.category,
+                              location: item.city,
+                              price: rateMap[item.category] || 600
+                            });
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl bg-forest hover:bg-forest-hover text-white font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          <span>
+                            {item.category === 'vet'
+                              ? 'Book Vet'
+                              : item.category === 'boarding'
+                              ? 'Book Homestay'
+                              : 'Book Service'}
+                          </span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-500 hover:text-white text-brand-800 font-bold transition-all flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Show Pin</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -363,6 +394,16 @@ const NearbyServices = () => {
           </MapContainer>
         </div>
       </div>
+
+      {/* Stripe Card Booking Modal for Nearby Clinics/Boarding */}
+      {bookingOrder && (
+        <BookingModal
+          provider={bookingOrder}
+          isOpen={!!bookingOrder}
+          onClose={() => setBookingOrder(null)}
+          onSuccess={() => setBookingOrder(null)}
+        />
+      )}
     </div>
   );
 };

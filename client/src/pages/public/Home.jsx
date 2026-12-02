@@ -39,6 +39,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Button from '../../components/common/Button';
 import PetCard from '../../components/pet/PetCard';
 import { getPets } from '../../services/petService';
+import { getStories } from '../../services/communityService';
 import { useMode } from '../../context/ModeContext';
 import { useAuth } from '../../context/AuthContext';
 import ReminderFormModal from '../../components/care/ReminderFormModal';
@@ -246,6 +247,7 @@ const Home = () => {
   const [knowledgeTab, setKnowledgeTab] = useState('all'); // 'all', 'articles', 'dos-donts'
 
   const [featuredPets, setFeaturedPets] = useState([]);
+  const [spotlightStories, setSpotlightStories] = useState([]);
   const [searchCity, setSearchCity] = useState('');
   const [searchSpecies, setSearchSpecies] = useState('');
   const [loadingPets, setLoadingPets] = useState(true);
@@ -267,8 +269,12 @@ const Home = () => {
     const fetchFeatured = async () => {
       try {
         setLoadingPets(true);
-        const data = await getPets({ limit: 4 });
+        const [data, storiesData] = await Promise.all([
+          getPets({ limit: 4 }),
+          getStories({ sort: 'most_liked' })
+        ]);
         setFeaturedPets(data.slice(0, 4));
+        setSpotlightStories(storiesData.slice(0, 3));
       } catch (err) {
         console.error('Failed to load featured pets:', err);
       } finally {
@@ -406,8 +412,8 @@ const Home = () => {
 
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-charcoal-900 tracking-tight leading-[1.15]">
               How would you like to use{' '}
-              <span className="text-brand-600 underline decoration-amber-400 decoration-wavy decoration-4">
-                PetVerse
+              <span className="text-forest">
+                Pet<span className="text-amber-600">Verse</span>
               </span>{' '}
               today?
             </h1>
@@ -633,54 +639,7 @@ const Home = () => {
         </motion.div>
       )}
 
-      {/* =========================================================================
-          TOP PATHWAY BANNER (WHEN AN OPTION HAS BEEN SELECTED)
-          - Lets the user / evaluator clearly see which option is active.
-          - Contains the "Switch Option / Back to Opening Screen" button!
-          ========================================================================= */}
-      {mode && (
-        <div className="sticky top-20 z-30 bg-white/95 backdrop-blur-md border-b border-cream-300 py-3 px-4 shadow-xs">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold text-charcoal-400 uppercase tracking-wider">
-                Currently Viewing:
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-cream-100 border border-cream-300 flex items-center gap-1.5 text-charcoal-900 shadow-xs">
-                {isAdopt && (
-                  <>
-                    <Heart className="w-3.5 h-3.5 text-amber-600 fill-amber-500/20" />
-                    <span>Option 1: I Want to Adopt</span>
-                  </>
-                )}
-                {isHavePet && (
-                  <>
-                    <PawPrint className="w-3.5 h-3.5 text-teal-600" />
-                    <span>Option 2: I Already Have a Pet</span>
-                  </>
-                )}
-                {isShelter && (
-                  <>
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Option 3: Shelter & Care Provider</span>
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleResetMode}
-                className="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-500 text-charcoal-950 shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                title="Return to the opening choice screen"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Switch Option / Back to Opening Screen</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* The "Currently Viewing / Switch Option" strip is now cleanly merged into the Navbar sub-bar */}
 
       {/* =========================================================================
           2. VIEW A: "I WANT TO ADOPT A PET" (OPTION 1 SELECTED)
@@ -712,7 +671,7 @@ const Home = () => {
 
                   <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-charcoal-900 tracking-tight leading-[1.12]">
                     Meet Your Next{' '}
-                    <span className="text-brand-900 underline decoration-amber-400 decoration-wavy decoration-4">
+                    <span className="text-amber-600">
                       Best Friend
                     </span>{' '}
                     & Give Them A Forever Home.
@@ -974,7 +933,7 @@ const Home = () => {
 
                   <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-charcoal-900 tracking-tight leading-[1.12]">
                     Complete Care &{' '}
-                    <span className="text-teal-800 underline decoration-teal-400 decoration-wavy decoration-4">
+                    <span className="text-teal-700">
                       Trusted Services
                     </span>{' '}
                     for Your Loved Companion.
@@ -1394,7 +1353,7 @@ const Home = () => {
 
                   <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-charcoal-900 tracking-tight leading-[1.12]">
                     Empowering Rescues,{' '}
-                    <span className="text-purple-800 underline decoration-purple-400 decoration-wavy decoration-4">
+                    <span className="text-purple-700">
                       Caregivers & Clinics
                     </span>{' '}
                     Across India.
@@ -1598,6 +1557,104 @@ const Home = () => {
             </div>
           </div>
         </motion.div>
+      )}
+
+      {/* =========================================================================
+          4B. HAPPY TAILS SPOTLIGHT: FOREVER HOME STORIES
+          ========================================================================= */}
+      {spotlightStories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-12 border-t border-cream-300/80">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold shadow-xs">
+                <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500/30" />
+                <span>Happy Tails Community • Verified Transformations</span>
+              </div>
+              <h3 className="font-display font-extrabold text-2xl sm:text-4xl text-charcoal-900 tracking-tight">
+                Happy Tails: Forever Home Stories
+              </h3>
+              <p className="text-xs sm:text-sm text-charcoal-600 max-w-2xl">
+                Real adoption journeys, milestone celebrations, and before-and-after recoveries shared by PetVerse families.
+              </p>
+            </div>
+
+            <Link to="/happy-tails" className="shrink-0">
+              <Button
+                variant="primary"
+                size="md"
+                icon={ArrowRight}
+                iconPosition="right"
+                className="font-bold shadow-sm"
+              >
+                Read More Community Stories
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {spotlightStories.map((story) => (
+              <Link
+                key={story.id}
+                to={`/happy-tails/${story.id}`}
+                className="group rounded-3xl bg-white border border-cream-300 shadow-premium hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between hover:-translate-y-1"
+              >
+                <div>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream-200">
+                    <img
+                      src={story.after_image_url}
+                      alt={story.pet_name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/65 via-transparent to-transparent" />
+                    {story.before_image_url && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-xs">
+                        Before & After Slider Inside
+                      </span>
+                    )}
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
+                      <span className="text-xs font-bold bg-charcoal-950/65 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                        {story.pet_name} • {story.city}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold bg-rose-600/90 px-2.5 py-1 rounded-full">
+                        <Heart className="w-3 h-3 fill-white" />
+                        <span>{story.likes}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={story.author_avatar}
+                        alt={story.author_name}
+                        className="w-7 h-7 rounded-full object-cover border border-cream-300"
+                      />
+                      <span className="text-xs font-bold text-charcoal-800 truncate">
+                        {story.author_name}
+                      </span>
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    </div>
+                    <h4 className="font-display font-bold text-base text-charcoal-900 group-hover:text-brand-accent transition-colors line-clamp-2">
+                      {story.title}
+                    </h4>
+                    <p className="text-xs text-charcoal-600 line-clamp-2 leading-relaxed">
+                      {story.content}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-5 pb-4 pt-2 border-t border-cream-200 flex items-center justify-between text-xs font-bold text-brand-700">
+                  <span>{story.shelter_name}</span>
+                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>View Story</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* =========================================================================

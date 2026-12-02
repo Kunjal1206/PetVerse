@@ -211,6 +211,84 @@ CREATE TABLE notifications (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Bookings Table (Razorpay Order Flow)
+CREATE TABLE bookings (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    service_id UUID NOT NULL REFERENCES service_providers(id) ON DELETE CASCADE,
+    pet_species VARCHAR(50) NOT NULL DEFAULT 'dog',
+    pet_name VARCHAR(120) NOT NULL,
+    check_in DATE NOT NULL,
+    check_out DATE NOT NULL,
+    notes TEXT,
+    amount NUMERIC(10,2) NOT NULL,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    status VARCHAR(30) NOT NULL DEFAULT 'PENDING_PAYMENT' CHECK (status IN ('PENDING_PAYMENT', 'CONFIRMED', 'COMPLETED', 'CANCELLED')),
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'PENDING' CHECK (payment_status IN ('PENDING', 'PAID', 'FAILED')),
+    razorpay_order_id VARCHAR(100) UNIQUE,
+    idempotency_key VARCHAR(120) UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Payments Table (Verified Razorpay Transactions)
+CREATE TABLE payments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    booking_id UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    razorpay_order_id VARCHAR(100) NOT NULL,
+    razorpay_payment_id VARCHAR(100) UNIQUE NOT NULL,
+    razorpay_signature VARCHAR(255),
+    amount NUMERIC(10,2) NOT NULL,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    method VARCHAR(50) DEFAULT 'upi',
+    status VARCHAR(30) NOT NULL DEFAULT 'captured' CHECK (status IN ('created', 'authorized', 'captured', 'failed', 'refunded')),
+    paid_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Transactions Table (UPI & Service Payments / Sponsorships)
+CREATE TABLE transactions (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    booking_id UUID REFERENCES service_bookings(id) ON DELETE SET NULL,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pet_id UUID REFERENCES pets(id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    category VARCHAR(50) NOT NULL DEFAULT 'service_booking',
+    provider_name VARCHAR(255),
+    amount NUMERIC(10,2) NOT NULL,
+    tax_amount NUMERIC(10,2) DEFAULT 0.00,
+    total_amount NUMERIC(10,2) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL DEFAULT 'UPI',
+    upi_id VARCHAR(100),
+    upi_app VARCHAR(50),
+    transaction_ref VARCHAR(100) UNIQUE NOT NULL,
+    status VARCHAR(50) NOT NULL DEFAULT 'completed' CHECK (status IN ('pending', 'completed', 'failed', 'refunded')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Happy Tails Community Stories Table
+CREATE TABLE community_stories (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    author_name VARCHAR(120) NOT NULL,
+    author_avatar TEXT,
+    verified_adopter BOOLEAN DEFAULT TRUE,
+    city VARCHAR(100),
+    pet_name VARCHAR(100) NOT NULL,
+    pet_breed VARCHAR(100),
+    shelter_name VARCHAR(255),
+    adopted_date VARCHAR(100),
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    tags JSONB DEFAULT '[]',
+    before_image_url TEXT,
+    after_image_url TEXT NOT NULL,
+    likes INTEGER DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Indexes for performance optimization
 CREATE INDEX idx_pets_species ON pets(species);
 CREATE INDEX idx_pets_adoption_status ON pets(adoption_status);

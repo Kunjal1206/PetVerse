@@ -18,7 +18,8 @@ import {
   Search, 
   Sparkles, 
   AlertTriangle,
-  ArrowRight
+  ArrowRight,
+  Receipt
 } from 'lucide-react';
 
 const DashboardOverview = () => {
@@ -163,6 +164,11 @@ const DashboardOverview = () => {
           <Link to="/lost-found">
             <Button size="sm" variant="secondary" icon={AlertTriangle}>
               Lost & Found
+            </Button>
+          </Link>
+          <Link to="/dashboard/transactions">
+            <Button size="sm" variant="secondary" icon={Receipt}>
+              Transactions & Invoices
             </Button>
           </Link>
         </div>

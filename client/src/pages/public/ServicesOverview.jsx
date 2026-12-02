@@ -1,8 +1,17 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import {
+  Sparkles,
+  ShieldCheck,
+  Heart,
+  Clock,
+  Award,
+  Home,
+  PawPrint,
+  Scissors,
+  Footprints,
+  Stethoscope
+} from 'lucide-react';
 import ServiceCard from '../../components/services/ServiceCard';
-import { Sparkles, ShieldCheck, Heart, Clock, Award } from 'lucide-react';
-import Button from '../../components/common/Button';
 
 const ServicesOverview = () => {
   const services = [
@@ -13,6 +22,7 @@ const ServicesOverview = () => {
       description: 'Cage-free homestays, verified hosts, and 24/7 care monitoring so your pet feels at home.',
       benefits: ['24/7 CCTV & photo updates', 'Verified background checked hosts', 'Emergency vet coverage'],
       priceStarting: '₹700 / day',
+      icon: Home,
       image: 'https://images.unsplash.com/photo-1581888227599-779811939961?auto=format&fit=crop&q=80&w=600',
       link: '/services/boarding'
     },
@@ -23,6 +33,7 @@ const ServicesOverview = () => {
       description: 'Professional caretakers visit your home for feeding, medication, cuddles, and litter cleaning.',
       benefits: ['Maintains pet routine at home', 'Feeding & watering plants', 'GPS check-in/out logs'],
       priceStarting: '₹500 / visit',
+      icon: PawPrint,
       image: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&q=80&w=600',
       link: '/services/category/sitting'
     },
@@ -33,6 +44,7 @@ const ServicesOverview = () => {
       description: 'Soothing organic bubble baths, stylized haircuts, nail clipping, and ear cleaning.',
       benefits: ['Organic hypoallergenic shampoos', 'Stress-free handling', 'Full coat de-shedding'],
       priceStarting: '₹950 / session',
+      icon: Scissors,
       image: 'https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=600',
       link: '/services/category/grooming'
     },
@@ -43,6 +55,7 @@ const ServicesOverview = () => {
       description: 'Dedicated 45-minute daily walks with trained walkers. Real-time GPS path sharing.',
       benefits: ['Double-leash safety protocol', 'Live route sharing', 'Energy burn & socializing'],
       priceStarting: '₹250 / walk',
+      icon: Footprints,
       image: 'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&q=80&w=600',
       link: '/services/category/walking'
     },
@@ -53,6 +66,7 @@ const ServicesOverview = () => {
       description: 'Certified behaviorists for puppy socialization, leash walking, and advanced obedience.',
       benefits: ['Positive reinforcement only', 'Custom home routines', 'Leash pulling correction'],
       priceStarting: '₹1500 / session',
+      icon: Award,
       image: 'https://images.unsplash.com/photo-1544377193-33dcf4d68fb5?auto=format&fit=crop&q=80&w=600',
       link: '/services/category/training'
     },
@@ -63,6 +77,7 @@ const ServicesOverview = () => {
       description: 'Connect with verified diagnostic clinics, senior surgeons, and vaccination centers.',
       benefits: ['In-house pharmacy', 'Digital health records', 'On-call emergency assistance'],
       priceStarting: '₹600 / consult',
+      icon: Stethoscope,
       image: 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&q=80&w=600',
       link: '/nearby'
     }

@@ -12,7 +12,10 @@ app.use(cors({
   credentials: true
 }));
 
-// Parse JSON body
+// Razorpay Webhook requires exact raw JSON buffer for HMAC signature verification
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+
+// Parse JSON body for all other endpoints
 app.use(express.json());
 
 // Import Database setup to trigger connection check
@@ -34,6 +37,10 @@ app.use('/api/adoptions', require('./routes/adoptionRoutes'));
 app.use('/api/care', require('./routes/careRoutes'));
 app.use('/api/lost-found', require('./routes/lostFoundRoutes'));
 app.use('/api/services', require('./routes/serviceRoutes'));
+app.use('/api/bookings', require('./routes/bookingRoutes'));
+app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/transactions', require('./routes/transactionRoutes'));
+app.use('/api/community', require('./routes/communityRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/shelters', require('./routes/shelterRoutes'));

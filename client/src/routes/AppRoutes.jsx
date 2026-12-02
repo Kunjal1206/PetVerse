@@ -19,8 +19,12 @@ import ServiceCategory from '../pages/public/ServiceCategory';
 import ProviderProfile from '../pages/public/ProviderProfile';
 import LostFound from '../pages/public/LostFound';
 import NearbyServices from '../pages/public/NearbyServices';
+import BookingSuccess from '../pages/public/BookingSuccess';
+import BookingCancelled from '../pages/public/BookingCancelled';
 import About from '../pages/public/About';
 import FaqPage from '../pages/public/FaqPage';
+import HappyTails from '../pages/public/HappyTails';
+import StoryDetail from '../pages/public/StoryDetail';
 
 // Auth Pages
 import Login from '../pages/auth/Login';
@@ -33,6 +37,7 @@ import CareReminders from '../pages/adopter/CareReminders';
 import Applications from '../pages/adopter/Applications';
 import Favorites from '../pages/adopter/Favorites';
 import AssistantPage from '../pages/adopter/AssistantPage';
+import Transactions from '../pages/adopter/Transactions';
 
 // Shelter Dashboard Pages
 import ShelterDashboard from '../pages/shelter/ShelterDashboard';
@@ -88,8 +93,16 @@ const AppRoutes = () => {
         <Route path="/services/provider/:id" element={<ProviderProfile />} />
         <Route path="/lost-found" element={<LostFound />} />
         <Route path="/nearby" element={<NearbyServices />} />
+        <Route path="/happy-tails" element={<HappyTails />} />
+        <Route path="/happy-tails/:id" element={<StoryDetail />} />
+        <Route path="/community" element={<HappyTails />} />
+        <Route path="/community/:id" element={<StoryDetail />} />
         <Route path="/about" element={<About />} />
         <Route path="/faq" element={<FaqPage />} />
+        <Route path="/my-bookings" element={<Navigate to="/dashboard/transactions" replace />} />
+        <Route path="/booking-success" element={<BookingSuccess />} />
+        <Route path="/booking-cancelled" element={<BookingCancelled />} />
+        <Route path="/care-schedule" element={<Navigate to="/dashboard/care" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Route>
@@ -107,6 +120,7 @@ const AppRoutes = () => {
         <Route path="my-pets" element={<MyPets />} />
         <Route path="care" element={<CareReminders />} />
         <Route path="applications" element={<Applications />} />
+        <Route path="transactions" element={<Transactions />} />
         <Route path="favorites" element={<Favorites />} />
         <Route path="assistant" element={<AssistantPage />} />
       </Route>

@@ -18,9 +18,9 @@ const Select = forwardRef(({
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-xs font-semibold text-charcoal-700 uppercase tracking-wider mb-1.5"
+          className="block text-[11px] font-semibold text-charcoal-500 uppercase tracking-wider mb-1.5"
         >
-          {label} {required && <span className="text-rose-500">*</span>}
+          {label} {required && <span className="text-rose-600">*</span>}
         </label>
       )}
       <div className="relative">
@@ -28,10 +28,10 @@ const Select = forwardRef(({
           ref={ref}
           id={selectId}
           required={required}
-          className={`w-full rounded-xl border bg-cream-50/50 text-charcoal-900 px-3.5 py-2.5 text-sm transition-all duration-200 cursor-pointer ${
+          className={`w-full h-10 rounded-xl border bg-white text-charcoal-900 px-3.5 text-sm transition-all duration-150 cursor-pointer ${
             error
-              ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20'
-              : 'border-cream-300 hover:border-brand-200 focus:border-brand-500 focus:ring-brand-500/20'
+              ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20'
+              : 'border-charcoal-200 hover:border-charcoal-300 focus:border-forest focus:ring-2 focus:ring-forest/20'
           } ${className}`}
           {...props}
         >

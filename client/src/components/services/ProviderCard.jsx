@@ -1,11 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, ShieldCheck, MapPin, Calendar, ArrowRight, Home } from 'lucide-react';
+import { ShieldCheck, MapPin, Calendar, Home, Stethoscope, Sparkles } from 'lucide-react';
 import Card from '../common/Card';
 import Rating from '../common/Rating';
 import Button from '../common/Button';
 
+const BOOK_CTA_BY_TYPE = {
+  boarding: { label: 'Book Homestay', Icon: Home },
+  vet: { label: 'Book Vet', Icon: Stethoscope },
+  grooming: { label: 'Book Grooming', Icon: Sparkles },
+  walking: { label: 'Book Walk', Icon: Calendar },
+  training: { label: 'Book Training', Icon: Calendar },
+  sitting: { label: 'Book Sitter', Icon: Calendar }
+};
+
 const ProviderCard = ({ provider, onBookNow }) => {
+  const bookCta = BOOK_CTA_BY_TYPE[provider?.type] || { label: 'Book Service', Icon: Calendar };
+  const BookIcon = bookCta.Icon;
   return (
     <Card hover className="p-5 flex flex-col justify-between group border-cream-300 shadow-sm hover:shadow-premium transition-all">
       <div>
@@ -86,10 +97,10 @@ const ProviderCard = ({ provider, onBookNow }) => {
             <button
               type="button"
               onClick={() => onBookNow(provider)}
-              className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-forest hover:bg-forest-hover text-white text-xs font-bold shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Home className="w-3.5 h-3.5" />
-              <span>Book Homestay</span>
+              <BookIcon className="w-3.5 h-3.5" />
+              <span>{bookCta.label}</span>
             </button>
           )}
         </div>

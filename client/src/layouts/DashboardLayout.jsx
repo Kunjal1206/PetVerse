@@ -12,7 +12,8 @@ import {
   Clock, 
   Sparkles, 
   LogOut,
-  User
+  User,
+  Receipt
 } from 'lucide-react';
 
 const DashboardLayout = () => {
@@ -29,6 +30,7 @@ const DashboardLayout = () => {
     { name: 'My Pets', path: '/dashboard/my-pets', icon: PawPrint },
     { name: 'Care & Reminders', path: '/dashboard/care', icon: Clock },
     { name: 'Adoption Applications', path: '/dashboard/applications', icon: Calendar },
+    { name: 'Transactions & Invoices', path: '/dashboard/transactions', icon: Receipt },
     { name: 'Saved Pets', path: '/dashboard/favorites', icon: Heart },
     { name: 'AI Pet Assistant', path: '/dashboard/assistant', icon: Sparkles },
   ];

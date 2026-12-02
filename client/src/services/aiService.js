@@ -5,7 +5,11 @@ export const submitAiMatch = async (preferences) => {
   return response.data;
 };
 
-export const queryAiAssistant = async (message, history = []) => {
-  const response = await api.post('/ai/chat', { message, history });
-  return response.data; // returns { text: "response message" }
+export const queryAiAssistant = async (message, history = [], context = {}) => {
+  const response = await api.post('/ai/chat', {
+    message,
+    history: history.slice(-10),
+    context
+  });
+  return response.data; // returns { text, actions?, source? }
 };

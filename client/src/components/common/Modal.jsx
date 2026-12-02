@@ -38,22 +38,22 @@ const Modal = ({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          {/* Backdrop */}
+          {/* Backdrop (Light blur for clean depth) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-charcoal-900/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-charcoal-900/40 backdrop-blur-[2px] transition-opacity"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }}
-            className={`relative w-full ${maxWidth} bg-white rounded-3xl shadow-2xl border border-cream-300 overflow-hidden z-10 my-8`}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.15 }}
+            className={`relative w-full ${maxWidth} bg-white rounded-2xl shadow-xl border border-cream-300 overflow-hidden z-10 my-8`}
           >
             {/* Header */}
             {(title || showClose) && (

@@ -14,21 +14,21 @@ const Button = ({
   onClick,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed rounded-xl select-none';
+  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed rounded-xl select-none';
 
   const sizeStyles = {
     sm: 'px-3.5 py-1.5 text-xs gap-1.5',
-    md: 'px-4.5 py-2.5 text-sm gap-2',
+    md: 'px-5 py-2.5 text-sm gap-2',
     lg: 'px-6 py-3 text-base gap-2.5 shadow-sm'
   };
 
   const variantStyles = {
-    primary: 'bg-brand-500 hover:bg-brand-600 text-white shadow-sm hover:shadow focus:ring-brand-500 active:scale-[0.98]',
-    secondary: 'bg-cream-200 hover:bg-cream-300 text-charcoal-800 focus:ring-brand-300 active:scale-[0.98]',
-    accent: 'bg-brand-accent hover:bg-teal-700 text-white shadow-sm focus:ring-brand-accent active:scale-[0.98]',
-    outline: 'border border-brand-200 bg-white hover:bg-brand-50 text-brand-700 focus:ring-brand-500 active:scale-[0.98]',
-    ghost: 'bg-transparent hover:bg-brand-50 text-brand-700 focus:ring-brand-500',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white focus:ring-rose-500 active:scale-[0.98]'
+    primary: 'bg-forest hover:bg-forest-hover text-white shadow-sm hover:shadow focus-visible:ring-forest active:scale-[0.98]',
+    secondary: 'bg-cream-200 hover:bg-cream-300 text-charcoal-900 focus-visible:ring-forest active:scale-[0.98]',
+    accent: 'bg-amber-400 hover:bg-amber-500 text-charcoal-900 font-semibold shadow-sm focus-visible:ring-amber-500 active:scale-[0.98]',
+    outline: 'border border-charcoal-200 bg-white hover:bg-cream-100 text-charcoal-800 focus-visible:ring-forest active:scale-[0.98]',
+    ghost: 'bg-transparent hover:bg-cream-200/70 text-charcoal-700 hover:text-charcoal-900 focus-visible:ring-forest',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white focus-visible:ring-rose-500 active:scale-[0.98]'
   };
 
   return (

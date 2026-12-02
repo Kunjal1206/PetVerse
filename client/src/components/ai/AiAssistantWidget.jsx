@@ -1,26 +1,37 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Bot, User, AlertCircle, RefreshCw } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Sparkles, X, Send, Bot, User, AlertCircle, RefreshCw, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { queryAiAssistant } from '../../services/aiService';
+import { useMode } from '../../context/ModeContext';
+import FormattedAssistantText from './FormattedAssistantText';
+
+const INITIAL_MESSAGE = {
+  id: 'welcome',
+  sender: 'assistant',
+  text:
+    'Hi there! 🐾 I am your **PetVerse Assistant**.\nAsk about available pets by city, vaccination schedules, toxic foods, training, or booking a vet or homestay by card.',
+  actions: [
+    { label: 'Browse Pets', path: '/adopt' },
+    { label: 'Book Vet', path: '/nearby' }
+  ]
+};
 
 const AiAssistantWidget = () => {
+  const location = useLocation();
+  const { mode } = useMode();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome',
-      sender: 'assistant',
-      text: "Hi there! 🐾 I am your PetVerse Care Assistant. Ask me anything about pet care tips, training guidelines, food nutrition, or finding the right adoption match!"
-    }
-  ]);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
   const suggestedPrompts = [
-    'How do I adopt a pet on PetVerse?',
-    'What should I feed my kitten?',
-    'Tips for potty training a puppy',
-    'How do I know if my pet is sick?'
+    'Show dogs in Delhi',
+    'What human foods are toxic?',
+    'Puppy vaccination schedule',
+    'How do I book a vet by card?'
   ];
 
   const scrollToBottom = () => {
@@ -33,32 +44,43 @@ const AiAssistantWidget = () => {
     }
   }, [messages, isOpen]);
 
+  const handleResetChat = () => {
+    if (loading) return;
+    setMessages([INITIAL_MESSAGE]);
+    setInputText('');
+  };
+
   const handleSendMessage = async (textToSend) => {
-    const message = textToSend || inputText;
-    if (!message.trim() || loading) return;
+    const message = (textToSend || inputText).trim();
+    if (!message || loading) return;
 
     const userMsg = {
       id: Date.now().toString(),
       sender: 'user',
-      text: message.trim()
+      text: message
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
     setInputText('');
     setLoading(true);
 
     try {
-      // Build history
       const history = messages.map((m) => ({
         sender: m.sender,
         text: m.text
       }));
 
-      const res = await queryAiAssistant(message, history);
+      const res = await queryAiAssistant(message, history, {
+        pathname: location.pathname,
+        mode: mode || 'neutral'
+      });
+
       const assistantMsg = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
-        text: res.text || "I am here to help you with pet care questions!"
+        text: res.text || 'I am here to help you with pet care questions!',
+        actions: Array.isArray(res.actions) ? res.actions : []
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err) {
@@ -68,7 +90,11 @@ const AiAssistantWidget = () => {
         {
           id: (Date.now() + 1).toString(),
           sender: 'assistant',
-          text: "I am having trouble connecting right now, but feel free to browse our Pet Care Services or consult a verified vet clinic on the Nearby Services page!"
+          text: 'I could not reach the assistant server right now. You can browse pets directly or book a 24/7 vet clinic using the links below.',
+          actions: [
+            { label: 'Browse Pets', path: '/adopt' },
+            { label: 'Nearby Vets', path: '/nearby' }
+          ]
         }
       ]);
     } finally {
@@ -86,15 +112,15 @@ const AiAssistantWidget = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2.5 px-4 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-full shadow-2xl border-2 border-brand-accent transition-all group"
+          className="flex items-center gap-2.5 px-4 py-3 bg-forest hover:bg-forest-hover text-white rounded-full shadow-2xl border-2 border-amber-400 transition-all group cursor-pointer"
           aria-label="Open AI Pet Assistant"
         >
-          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-white animate-spin-slow" />
+          <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-amber-300" />
           </div>
           <div className="text-left hidden sm:block">
             <p className="text-xs font-bold leading-tight">AI Pet Assistant</p>
-            <p className="text-[10px] text-brand-200">Ask pet questions</p>
+            <p className="text-[10px] text-cream-200/90">Fast, guided pet help</p>
           </div>
         </motion.button>
       )}
@@ -103,44 +129,59 @@ const AiAssistantWidget = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.92, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ type: 'spring', duration: 0.3 }}
-            className="w-[90vw] sm:w-96 h-[540px] bg-white rounded-3xl shadow-2xl border border-cream-300 flex flex-col overflow-hidden"
+            exit={{ opacity: 0, scale: 0.92, y: 18 }}
+            transition={{ type: 'spring', duration: 0.25 }}
+            className="w-[90vw] sm:w-96 h-[550px] bg-white rounded-2xl shadow-2xl border border-cream-300 flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="p-4 bg-gradient-to-r from-brand-600 to-brand-500 text-white flex items-center justify-between">
+            <div className="p-4 bg-forest text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-amber-300" />
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-sm leading-tight">
                     PetVerse Assistant
                   </h3>
-                  <p className="text-[10px] text-brand-100 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    AI Care & Guidance
+                  <p className="text-[10px] text-cream-200 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    Consistent Guidance & Catalog Help
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleResetChat}
+                    title="Reset conversation"
+                    aria-label="Reset conversation"
+                    className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close AI Pet Assistant"
+                  className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Disclaimer Bar */}
-            <div className="px-3 py-1.5 bg-amber-50 border-b border-amber-200/60 flex items-center gap-1.5 text-[10px] text-amber-800">
+            <div className="px-3 py-1.5 bg-amber-50 border-b border-amber-200/60 flex items-center gap-1.5 text-[10px] text-amber-900">
               <AlertCircle className="w-3 h-3 text-amber-600 shrink-0" />
-              <span>For general guidance. Not a replacement for a veterinarian.</span>
+              <span>General care guidance only. Consult a vet for medical emergencies.</span>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-cream-50/50 text-xs">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-cream-50/60 text-xs">
               {messages.map((m) => (
                 <div
                   key={m.id}
@@ -151,29 +192,37 @@ const AiAssistantWidget = () => {
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
                       m.sender === 'user'
-                        ? 'bg-brand-accent text-white'
-                        : 'bg-brand-500 text-white'
+                        ? 'bg-amber-500 text-charcoal-950'
+                        : 'bg-forest text-white'
                     }`}
                   >
                     {m.sender === 'user' ? <User className="w-3 h-3" /> : <Bot className="w-3 h-3" />}
                   </div>
 
                   <div
-                    className={`max-w-[80%] rounded-2xl p-3 leading-relaxed ${
+                    className={`max-w-[82%] rounded-2xl p-3 ${
                       m.sender === 'user'
-                        ? 'bg-brand-500 text-white rounded-tr-xs'
+                        ? 'bg-forest text-white rounded-tr-xs'
                         : 'bg-white border border-cream-300 text-charcoal-800 rounded-tl-xs shadow-xs'
                     }`}
                   >
-                    <p className="whitespace-pre-line">{m.text}</p>
+                    {m.sender === 'assistant' ? (
+                      <FormattedAssistantText
+                        text={m.text}
+                        actions={m.actions}
+                        onNavigateAction={() => setIsOpen(false)}
+                      />
+                    ) : (
+                      <p className="whitespace-pre-line leading-relaxed">{m.text}</p>
+                    )}
                   </div>
                 </div>
               ))}
 
               {loading && (
-                <div className="flex items-center gap-2 text-charcoal-400 text-xs pl-2">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-brand-500" />
-                  <span>PetVerse Assistant is thinking...</span>
+                <div className="flex items-center gap-2 text-charcoal-500 text-xs pl-2">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-forest" />
+                  <span>Preparing answer...</span>
                 </div>
               )}
 
@@ -186,8 +235,9 @@ const AiAssistantWidget = () => {
                 {suggestedPrompts.map((p, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => handleSendMessage(p)}
-                    className="whitespace-nowrap text-[11px] font-medium bg-cream-100 hover:bg-brand-50 text-charcoal-700 hover:text-brand-800 border border-cream-300 rounded-full px-2.5 py-1 transition-colors"
+                    className="whitespace-nowrap text-[11px] font-medium bg-cream-100 hover:bg-amber-100 text-charcoal-800 border border-cream-300 rounded-full px-2.5 py-1 transition-colors cursor-pointer"
                   >
                     {p}
                   </button>
@@ -205,15 +255,16 @@ const AiAssistantWidget = () => {
             >
               <input
                 type="text"
-                placeholder="Ask a pet care question..."
+                placeholder="Ask a pet care or booking question..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                className="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-3.5 py-2 text-xs text-charcoal-900 placeholder:text-charcoal-400 focus:outline-none focus:border-brand-500"
+                className="flex-1 bg-cream-50 border border-cream-300 rounded-xl px-3.5 py-2 text-xs text-charcoal-900 placeholder:text-charcoal-400 focus:outline-none focus:border-forest"
               />
               <button
                 type="submit"
                 disabled={!inputText.trim() || loading}
-                className="p-2 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-50 text-white shadow-xs transition-colors"
+                aria-label="Send message"
+                className="p-2 rounded-xl bg-forest hover:bg-forest-hover disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>

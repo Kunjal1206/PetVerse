@@ -270,7 +270,7 @@ const PetBoarding = () => {
             { step: '04', title: 'Relax', desc: 'Enjoy your trip while receiving daily photos and video check-ins.' },
           ].map((s, idx) => (
             <div key={idx} className="p-6 rounded-3xl bg-white border border-cream-300 shadow-premium space-y-3 relative">
-              <span className="font-display font-extrabold text-3xl text-brand-200 block">
+              <span className="font-display font-extrabold text-3xl text-amber-500/80 block">
                 {s.step}
               </span>
               <h4 className="font-display font-bold text-lg text-charcoal-900">{s.title}</h4>
@@ -350,8 +350,12 @@ const PetBoarding = () => {
         <BookingModal
           provider={selectedProviderForBooking}
           isOpen={!!selectedProviderForBooking}
+          initialBookingValues={{
+            pet_type: petType,
+            start_date: checkIn,
+            end_date: checkOut
+          }}
           onClose={() => setSelectedProviderForBooking(null)}
-          onSuccess={() => setSelectedProviderForBooking(null)}
         />
       )}
     </div>
